@@ -20,7 +20,7 @@ profile) and trace to `results/study/summary.md`, `results/validation/summary.md
 - Validation units are valid JSON (no `NaN`), and a new check records the power of a loss
   near 90% pass planned from the base-rate variance.
 - REPORT.md gives the item SDs and MDEs without tasks no trial passed, and the agents'
-  setups. `backlog.md` replaces the status section of `AGENTS.md`.
+  setups. Open work moved out of `AGENTS.md`'s status section.
 
 ## What it does
 
@@ -84,7 +84,7 @@ gains near the ceiling; the percentile bootstrap undercovers item x arm with 40 
 - The planning grid and one-run MDEs count items as independent; only the tasks-needed
   tables apply the game design effect.
 - Full-profile runs (10,000 bootstrap draws, about 10x the simulations) are prepared but
-  not yet run; see `backlog.md` for the remaining next steps.
+  not yet run.
 - The pass/fail tables keep tasks no trial passed, which make up most of their item SDs
   (REPORT.md, Data); overclaim's agents saw the host's user-level instructions.
 

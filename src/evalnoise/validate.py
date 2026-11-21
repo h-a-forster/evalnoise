@@ -30,7 +30,8 @@ import math
 import os
 import time
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -148,11 +149,56 @@ Prepare = Callable[[Check, np.random.Generator], dict[str, Any]]
 Count = Callable[[Check, dict[str, Any], int, np.random.Generator, dict[str, int]], dict[str, int]]
 
 
+def _shard_hits(
+    chk: Check, ctx: dict[str, Any], size: int, base_seed: int, k: int, prof: dict[str, int]
+) -> dict[str, int]:
+    """One shard's hit counts; its seed depends only on the check and the shard index."""
+    return RUNNERS[chk.kind][1](chk, ctx, size, np.random.default_rng([base_seed, k]), prof)
+
+
+def _run_shards(
+    chk: Check,
+    ctx: dict[str, Any],
+    sizes: list[int],
+    base_seed: int,
+    todo: list[int],
+    prof: dict[str, int],
+    workers: int,
+) -> Iterator[tuple[int, dict[str, int]]]:
+    """(shard index, hits) for each shard in ``todo``, as each finishes. In parallel, a
+    failed shard is re-raised only after every other shard has finished and been yielded,
+    so the finished ones are still written."""
+    if workers == 1 or len(todo) < 2:
+        for k in todo:
+            yield k, _shard_hits(chk, ctx, sizes[k], base_seed, k, prof)
+        return
+    error: BaseException | None = None
+    with ProcessPoolExecutor(min(workers, len(todo))) as pool:
+        futures = {
+            pool.submit(_shard_hits, chk, ctx, sizes[k], base_seed, k, prof): k for k in todo
+        }
+        for fut in as_completed(futures):
+            if fut.exception() is not None:
+                error = error or fut.exception()
+                continue
+            yield futures[fut], fut.result()
+    if error is not None:
+        raise error
+
+
 def run_validation(
-    out: Path, profile: str = "quick", only: list[str] | None = None, force: bool = False
+    out: Path,
+    profile: str = "quick",
+    only: list[str] | None = None,
+    force: bool = False,
+    workers: int = 1,
 ) -> list[dict[str, Any]]:
+    """Run the checks. ``workers`` processes share each check's missing shards; the results
+    do not depend on it."""
     if profile not in PROFILES:
         raise ValueError(f"unknown profile {profile!r}; have {sorted(PROFILES)}")
+    if workers < 1:
+        raise ValueError("workers must be at least 1")
     prof = PROFILES[profile]
     checks = CHECKS
     if only:
@@ -164,7 +210,7 @@ def run_validation(
     units.mkdir(parents=True, exist_ok=True)
     results = []
     for n, chk in enumerate(checks, 1):
-        prepare, count, sims_key = RUNNERS[chk.kind]
+        prepare, _, sims_key = RUNNERS[chk.kind]
         key = hashlib.sha256(
             json.dumps([repr(chk), prof, __version__, SCHEMA], sort_keys=True).encode()
         ).hexdigest()[:16]
@@ -176,27 +222,29 @@ def run_validation(
         sizes = [total // shards + (1 if k < total % shards else 0) for k in range(shards)]
         shard_dir = units / chk.name
         shard_dir.mkdir(exist_ok=True)
-        hits: dict[str, int] = {}
-        done = 0
-        computed = False
-        for k, size in enumerate(sizes):
+        recs: dict[int, dict[str, Any]] = {}
+        for k in range(shards):
             spath = shard_dir / f"shard-{k}.json"
-            rec = None
             if spath.is_file() and not force:
                 prev = json.loads(spath.read_text(encoding="utf-8"))
                 if prev.get("key") == key:
-                    rec = prev
-            if rec is None:
-                rng = np.random.default_rng([base_seed, k])
-                rec = {"key": key, "sims": size, "hits": count(chk, ctx, size, rng, prof)}
-                tmp = spath.with_suffix(".json.tmp")
-                tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
-                os.replace(tmp, spath)
-                computed = True
-                _log(out, f"[{n}/{len(checks)}] {chk.name}: shard {k + 1}/{shards} done")
-            for q, h in rec["hits"].items():
+                    recs[k] = prev
+        todo = [k for k in range(shards) if k not in recs]
+        computed = bool(todo)
+        # Each shard is written as soon as it finishes, so an interrupted check keeps it.
+        for k, shard_hits in _run_shards(chk, ctx, sizes, base_seed, todo, prof, workers):
+            recs[k] = {"key": key, "sims": sizes[k], "hits": shard_hits}
+            spath = shard_dir / f"shard-{k}.json"
+            tmp = spath.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(recs[k]) + "\n", encoding="utf-8")
+            os.replace(tmp, spath)
+            _log(out, f"[{n}/{len(checks)}] {chk.name}: shard {k + 1}/{shards} done")
+        hits: dict[str, int] = {}
+        done = 0
+        for k in range(shards):
+            for q, h in recs[k]["hits"].items():
                 hits[q] = hits.get(q, 0) + int(h)
-            done += int(rec["sims"])
+            done += int(recs[k]["sims"])
         rates = {
             q: {"rate": h / done, "mc95": _mc_interval(h, done), "nominal": ctx["nominal"][q]}
             for q, h in hits.items()

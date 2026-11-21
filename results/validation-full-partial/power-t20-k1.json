@@ -1,0 +1,43 @@
+{
+ "name": "power-t20-k1",
+ "kind": "power",
+ "key": "d531b58f581f2412",
+ "seed": 2197195442,
+ "sims": 20000,
+ "design": {
+  "tasks": 20,
+  "runs": 1,
+  "repeats": 1,
+  "paired": true
+ },
+ "components": {
+  "item": 400.0,
+  "item_arm": 60.0,
+  "run": 0.0,
+  "item_run": 0.0,
+  "within": 300.0,
+  "absorbed": {}
+ },
+ "context": {
+  "mde": 17.721509218914303
+ },
+ "rates": {
+  "null": {
+   "rate": 0.04815,
+   "mc95": [
+    0.0452238810149077,
+    0.05120834431704407
+   ],
+   "nominal": 0.05
+  },
+  "at_mde": {
+   "rate": 0.8005,
+   "mc95": [
+    0.7948930820819927,
+    0.806019430522146
+   ],
+   "nominal": 0.8
+  }
+ },
+ "seconds": 50.53
+}

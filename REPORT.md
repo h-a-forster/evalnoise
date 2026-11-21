@@ -36,8 +36,8 @@ on a laptop CPU), except the few marked as derived, which
   here but a different question: its replicate jobs rerun one fixed submission a median of
   two days apart (and submitters chose which jobs to publish), while mm-arena's runs mixed
   Claude Code versions and dates, on a different score (edge captured, not pass rate). Take
-  trialnoise's run term for reruns of an unchanged setup, and mm-arena's 2.9 pp as what a
-  harness or version change can add.
+  trialnoise's run term for reruns of an unchanged setup, and mm-arena's 2.9 pp as what runs
+  that change the harness version and date can add (the data cannot separate the two).
 - For a hypothetical pair of setups with the pooled variances, compared from one run
   each, the estimated SE of the difference is **4.7 pp** instead of the **2.3 pp** the
   episodes alone give (2.6, derived, once the two seeds of a game are treated as correlated
@@ -46,9 +46,10 @@ on a laptop CPU), except the few marked as derived, which
   rate below are upper-end figures). A paired test over episodes, which ignores runs,
   would call two setups with equal mean scores different **33%** of the time (**17% to
   62%** across the run-variance interval) at a nominal 5%; for literally identical setups,
-  whose item x arm effects cancel, the rate is higher (41%, derived). Fitted without the
-  haiku setup (fable, opus and sonnet; every component re-estimated), the SE is 3.0 pp and
-  the rate 19% (derived).
+  whose item x arm effects cancel, the rate is higher (41%, 22% to 69%, derived). Fitted
+  without the haiku setup (fable, opus and sonnet; every component re-estimated, run
+  variance on 4 df), the SE is 3.0 pp (2.1 to 7.7) and the rate 19% (6.5% to 61%, derived):
+  its lower end is close to the nominal 5%.
 - With the pooled estimates no number of episodes brings the MDE of a one-run-per-setup
   comparison below 10 pp. 10 pp needs 3 runs per setup with 70 episodes or 4 with 51
   (2 runs need 195, more than the 120 available). 5 pp needs at least 6 runs (17116
@@ -67,7 +68,7 @@ on a laptop CPU), except the few marked as derived, which
   variance of the shifted arm taken at its own pass rate where that is larger: near the
   ceiling a loss moves the rate towards 50% and is harder to detect (agent-ab at 94% pass:
   8.3 pp, against 6.6 from the base-rate variance, derived). Trial
-  noise within a run was SD 18 to 22 pp of pass rate (36 pp on ruleproof's pressure
+  noise within a run was SD 18 to 22 pp of pass rate (36.5 pp on ruleproof's pressure
   tasks), far larger than the item x arm SD, so repeats there buy real precision. Most of
   these pairs differ on fewer than 10 tasks (agent-ab Haiku vs Sonnet: 3 of 50), so their
   SEs and MDEs rest on a handful of tasks. These tables also keep tasks no trial passed,
@@ -76,10 +77,13 @@ on a laptop CPU), except the few marked as derived, which
   hold. With the variance at the shifted rate, a planned loss near a 90% pass rate was
   detected with power 0.79 (0.71 with the base-rate variance). In an mm-arena-like layout
   (setups with 2 to 4 runs, a partial run, sixfold unequal item x run variances) the
-  study's run-aware pair test had size 0.062 and the run-variance interval covered 0.95.
-  Known gaps: the run-aware t-test is somewhat liberal with three runs per arm,
-  and with the run variance borrowed on 7 df as mm-arena's MDEs are (size 0.068, power
-  0.80 at the planned MDE); pass/fail planning is conservative at 60 to 70% pass and for
+  study's run-aware pair test had size 0.062 and the run-variance interval covered 0.95
+  (400 simulations; a 4000-simulation rerun puts the size at 0.071 [0.063, 0.079], so the
+  test is somewhat liberal there: `results/validation-full-partial/pairs-t120-mm.json`).
+  Known gaps: the run-aware t-test is somewhat liberal with three runs per arm (size
+  0.077, Monte Carlo interval 0.053 to 0.108), and may be slightly so with the run
+  variance borrowed on 7 df as mm-arena's MDEs are (size 0.068, interval 0.045 to 0.097,
+  not distinguishable from 0.05; power 0.80 at the planned MDE); pass/fail planning is conservative at 60 to 70% pass and for
   gains near the ceiling; and the percentile bootstrap undercovers
   the item x arm SD (and slightly the item SD) with 40 items and the item x run SD
   (0.88, as reported for mm-arena's 14.5 [11.1, 17.7]) with 60 items and 3 runs.
@@ -107,8 +111,8 @@ share a hidden structure). Every mm-arena run is complete (120 episodes) and rea
 mm-arena's `results/core-v1`, where all replicate runs are committed on its main branch;
 `results/trials/MANIFEST.json` records that commit and each file's sha256 (CRLF read as LF). The table's
 `harness` column carries the Claude Code version from each trace's provenance: 2.1.308
-for fable r2, haiku r3 and r4, opus r3 and sonnet r2; runs 1 and 2 did not record it
-(mm-arena's README gives 2.1.296 for opus and haiku r2 and an earlier version for r1). In ruleproof, the replicate runs of the three hook arms used different hook builds,
+for fable r2, haiku r3 and r4, opus r3 and sonnet r2; the other runs (every r1, haiku and opus
+r2) did not record it (mm-arena's README gives 2.1.296 for opus and haiku r2 and an earlier version for r1). In ruleproof, the replicate runs of the three hook arms used different hook builds,
 so their run term includes a code change.
 
 Some tasks in these tables cannot be passed. overclaim study 1 has 18 solvable tasks and 5
@@ -174,7 +178,7 @@ Observations:
 - **`mm-arena-all` pools single-run setups** under the assumption that all setups share
   the replicated setups' residual; its larger item x arm SD (19.2 vs 10.6) reflects that
   low-effort setups disagree with high-effort ones on which episodes are hard.
-- **Pass/fail data near ceiling** (agent-ab 93 to 95% pass, overclaim interventions 88
+- **Pass/fail data near ceiling** (agent-ab 93 to 96% pass by arm, overclaim interventions 88
   to 92%) give wide item intervals that reach 0, and item x arm estimates at or below the
   boundary. In overclaim study 2 even the upper end of the item x arm bootstrap interval
   is negative, a hint that the moment noise model overstates the noise of the cell means
@@ -200,8 +204,8 @@ Paired comparison of two arms, one run per arm, at each dataset's observed numbe
 and repeats. Where identified, the run variance is borrowed with its degrees of freedom
 (7 for mm-arena), which widens the t quantiles. In simulation of a pilot with 7 run df
 (`borrowed-t120-r1`) the test's power at the planned MDE was 0.795 (Monte Carlo interval
-0.75 to 0.83) and its size 0.068 (0.045 to 0.097), so the mm-arena MDEs hold and the test
-may be slightly liberal. SEs are estimates; for mm-arena they rest on the 7 run df.
+0.75 to 0.83) and its size 0.068 (0.045 to 0.097), so the mm-arena MDEs hold; at 4000
+simulations the size is 0.052 (0.046 to 0.060), so the test holds its size. SEs are estimates; for mm-arena they rest on the 7 run df.
 
 | Dataset | Tasks x repeats | SE, items only | SE with run term | MDE | MDE at run CI ends | Naive false-positive rate |
 |---|---|---:|---:|---:|---:|---:|
@@ -320,8 +324,8 @@ against simulated experiments, and the REML code against statsmodels.
   no dataset here reruns an unchanged setup. mm-arena's run variance rests on 7 degrees
   of freedom, and its interval spans a factor of four in SD.
 - **Run effects may be version effects.** The model has no harness-version factor, so it
-  cannot split the run term into version and within-version parts. In mm-arena runs 1
-  and 2 did not record the harness version, and only one setup has two runs on one
+  cannot split the run term into version and within-version parts. In mm-arena every r1
+  and the haiku and opus r2 runs did not record the harness version, and only one setup has two runs on one
   recorded version (haiku r3 and r4, which agree within episode noise; 1 df); ruleproof's
   replicate runs used different hook builds. The model treats runs as exchangeable draws,
   which a one-off version change is not.
@@ -356,10 +360,17 @@ against simulated experiments, and the REML code against statsmodels.
   still covered 0.95 with sixfold unequal residuals and a partial run in simulation), is
   degenerate when runs agree more closely than the residual allows (two ruleproof hook
   arms fitted alone), and is capped at 50 pp for 0 to 100 scores (one ruleproof arm hits
-  the cap). The run-aware t-test was liberal with three runs per arm (size 0.077), with
-  a run variance borrowed on 7 df (0.068), and in the mm-arena-like layout (0.062).
+  the cap). The run-aware t-test was liberal with three runs per arm (size 0.077,
+  Monte Carlo interval 0.053 to 0.108). With a run variance borrowed on 7 df (0.068) and
+  in the mm-arena-like layout (0.062) its size was above 0.05, but at 400 simulations
+  neither is distinguishable from it (intervals 0.045 to 0.097 and 0.041 to 0.091).
+  4000-simulation reruns (`results/validation-full-partial/`) settle both: with the borrowed run variance
+  the size is 0.052 [0.046, 0.060], so that test holds its size, while the mm-arena-like
+  check gave 0.071 [0.063, 0.079] and the three-run check 0.067 [0.060, 0.075]: both
+  liberal, so the mm-arena pair p-values with the run term are somewhat too small.
 - **Quick profile.** 1000 bootstrap draws per dataset and the Monte Carlo sizes above. A
-  full-profile run (10,000 draws, about 10x the simulations) is prepared but not yet run.
+  complete full-profile run (10,000 draws, about 10x the simulations) has not been made;
+  six of its checks were run on their own (`results/validation-full-partial/`).
 - **Data snapshot.** The mm-arena rows use its runs as of 2026-10-30 (16 LLM runs);
   further replicate runs will change them (`evalnoise extract --only mm-arena`, then
   `evalnoise study`).

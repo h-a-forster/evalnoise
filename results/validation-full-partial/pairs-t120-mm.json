@@ -1,0 +1,41 @@
+{
+ "name": "pairs-t120-mm",
+ "kind": "pairs",
+ "key": "b13c6730f9188edc",
+ "seed": 1526825260,
+ "sims": 4000,
+ "design": {
+  "tasks": 120,
+  "runs": 2,
+  "repeats": 1,
+  "paired": true
+ },
+ "components": {
+  "item": 0.0,
+  "item_arm": 60.0,
+  "run": 20.0,
+  "item_run": 100.0,
+  "within": 0.0,
+  "absorbed": {}
+ },
+ "context": {},
+ "rates": {
+  "null (run-aware pair test)": {
+   "rate": 0.07075,
+   "mc95": [
+    0.06299480874759311,
+    0.07913900482615631
+   ],
+   "nominal": 0.05
+  },
+  "run (MLS)": {
+   "rate": 0.9465,
+   "mc95": [
+    0.9390686151000045,
+    0.9532702587278566
+   ],
+   "nominal": 0.95
+  }
+ },
+ "seconds": 490.47
+}

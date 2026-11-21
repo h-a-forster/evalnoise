@@ -384,7 +384,7 @@ def cmd_study(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     from evalnoise.validate import run_validation, validation_markdown
 
-    res = run_validation(args.out, args.profile, args.only, args.force)
+    res = run_validation(args.out, args.profile, args.only, args.force, args.workers)
     if not args.only:
         (args.out / "summary.md").write_text(
             validation_markdown(res, args.profile), encoding="utf-8"
@@ -479,6 +479,9 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--profile", default="quick", choices=["quick", "full"])
     v.add_argument("--only", nargs="+")
     v.add_argument("--force", action="store_true")
+    v.add_argument(
+        "--workers", type=int, default=1, help="processes sharing each check's missing shards"
+    )
     v.set_defaults(func=cmd_validate)
     return p
 

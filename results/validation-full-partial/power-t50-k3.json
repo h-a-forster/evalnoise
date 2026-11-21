@@ -1,0 +1,43 @@
+{
+ "name": "power-t50-k3",
+ "kind": "power",
+ "key": "d6ecb9201bab5909",
+ "seed": 3738711966,
+ "sims": 20000,
+ "design": {
+  "tasks": 50,
+  "runs": 1,
+  "repeats": 3,
+  "paired": true
+ },
+ "components": {
+  "item": 400.0,
+  "item_arm": 60.0,
+  "run": 0.0,
+  "item_run": 0.0,
+  "within": 300.0,
+  "absorbed": {}
+ },
+ "context": {
+  "mde": 7.230245345009068
+ },
+ "rates": {
+  "null": {
+   "rate": 0.0496,
+   "mc95": [
+    0.04663162165984588,
+    0.0527001591829993
+   ],
+   "nominal": 0.05
+  },
+  "at_mde": {
+   "rate": 0.7932,
+   "mc95": [
+    0.7875195098002439,
+    0.798795134848428
+   ],
+   "nominal": 0.8
+  }
+ },
+ "seconds": 54.87
+}

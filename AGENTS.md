@@ -79,4 +79,4 @@ uv run evalnoise validate     # quick validation, about 7 minutes
 
 ## Status
 
-v0.1.0, public repository. Open work is in `backlog.md` (gitignored, local only).
+v0.1.0, public repository. Open work is tracked locally, outside the repository.

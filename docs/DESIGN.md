@@ -145,7 +145,7 @@ Negative moment estimates are kept for bootstrapping, used as 0 in planning and 
   `c (MS_run - MS_res)`, `c = df / k`, which accounts for the uncertainty of both mean
   squares and reduces to the chi-square interval `SS(run | item) / E[MS] ~ chi2(df) / df`
   when the residual has many degrees of freedom (hundreds in mm-arena, where the two
-  agree; with few residual df the chi-square interval undercovers, 0.82 in a unit test,
+  agree; with few residual df the chi-square interval undercovers, 0.82 in a unit test that checks both,
   the MLS one does not). For bounded scores (`bounds` in `configs/study.toml`) both ends
   are capped at `(range / 2)^2`, the largest variance such a score allows. With `df`
   pooled runs-minus-one, the interval is honest about how little two or three runs say:
@@ -275,10 +275,13 @@ without them.
   and there is no family x run component.
 - A test with a run variance borrowed on few df may be slightly liberal (size 0.068 with
   7 df; Monte Carlo interval 0.045 to 0.097 at 400 simulations, so not distinguishable
-  from 0.05); power at the planned MDE was 0.795.
+  from 0.05); power at the planned MDE was 0.795. A 4000-simulation rerun gave size 0.052
+  [0.046, 0.060] and power 0.795: it holds its size
+  (`results/validation-full-partial/borrowed-t120-r1.json`).
 - Runs are assumed exchangeable. A run effect that is really a version change (a harness
   update between runs) is a fixed shift, not a draw from a distribution; the model treats
-  it as random because nothing records which runs share a version.
+  it as random because too few runs share a recorded version to fit a version factor
+  (one mm-arena setup has two such runs).
 - Normal-theory intervals for the run variance, with very few degrees of freedom. The MLS
   interval is degenerate (reported as such) when the runs agree more closely than the
   residual allows; it pools arms whose residuals differ (in the `pairs-*` check, with

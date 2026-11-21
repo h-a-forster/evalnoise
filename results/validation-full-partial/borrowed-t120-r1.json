@@ -1,0 +1,44 @@
+{
+ "name": "borrowed-t120-r1",
+ "kind": "borrowed",
+ "key": "bcb6184cb8d34872",
+ "seed": 3424778871,
+ "sims": 4000,
+ "design": {
+  "tasks": 120,
+  "runs": 1,
+  "repeats": 1,
+  "paired": true
+ },
+ "components": {
+  "item": 400.0,
+  "item_arm": 60.0,
+  "run": 20.0,
+  "item_run": 100.0,
+  "within": 0.0,
+  "absorbed": {}
+ },
+ "context": {
+  "mde": 20.92285256469247,
+  "run_df": 7.0
+ },
+ "rates": {
+  "null": {
+   "rate": 0.05225,
+   "mc95": [
+    0.04555805197471355,
+    0.05960509417650504
+   ],
+   "nominal": 0.05
+  },
+  "at_mde": {
+   "rate": 0.7955,
+   "mc95": [
+    0.7826619472753362,
+    0.8079049305222352
+   ],
+   "nominal": 0.8
+  }
+ },
+ "seconds": 445.84
+}

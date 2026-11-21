@@ -31,10 +31,17 @@ for name, arms in fits.items():
     c = est.components
     r = resolve(c, run_df=est.run_term.df)
     same = resolve(dataclasses.replace(c, item_arm=0.0), run_df=est.run_term.df)
+    # The same quantities at both ends of the run-variance (MLS) interval, as the study does.
+    ends = [resolve(c, run=v) for v in est.run_term.interval()]
+    ends_same = [dataclasses.replace(e, item_arm=0.0) for e in ends]
     print(
-        f"{name}: run SD {math.sqrt(c.run):.2f}, SE {se_difference(r, ref):.2f}, "
-        f"naive rate {naive_false_positive_rate(r, ref):.3f}, "
-        f"identical setups {naive_false_positive_rate(same, ref):.3f}"
+        f"{name}: run SD {math.sqrt(c.run):.2f} on {est.run_term.df} df, "
+        f"SE {se_difference(r, ref):.2f} "
+        f"[{' to '.join(f'{se_difference(e, ref):.2f}' for e in ends)}], "
+        f"naive rate {naive_false_positive_rate(r, ref):.3f} "
+        f"[{' to '.join(f'{naive_false_positive_rate(e, ref):.3f}' for e in ends)}], "
+        f"identical setups {naive_false_positive_rate(same, ref):.3f} "
+        f"[{' to '.join(f'{naive_false_positive_rate(e, ref):.3f}' for e in ends_same)}]"
     )
 
 # Episode-only SE of the reference design, and with the two seeds of a game correlated:

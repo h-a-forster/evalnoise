@@ -3,6 +3,7 @@
 # Resumable: finished units/shards are skipped on rerun. Up to 3 attempts per stage.
 # Progress: tmp/longrun.log (plus each stage's progress.log).
 # Smoke test on a tiny slice: LONGRUN_SMOKE=1 bash scripts/longrun.sh
+# Validation shards run in LONGRUN_WORKERS processes (default 4).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p tmp
@@ -37,5 +38,5 @@ run_stage() {
 # ${arr[@]+...}: bash < 4.4 treats an empty array as unset under set -u.
 log "start (smoke=${LONGRUN_SMOKE:-0})"
 run_stage study uv run evalnoise study --profile full --out results/study-full ${STUDY_ONLY[@]+"${STUDY_ONLY[@]}"} || exit 1
-run_stage validate uv run evalnoise validate --profile full --out results/validation-full ${VALIDATE_ONLY[@]+"${VALIDATE_ONLY[@]}"} || exit 1
+run_stage validate uv run evalnoise validate --profile full --out results/validation-full --workers "${LONGRUN_WORKERS:-4}" ${VALIDATE_ONLY[@]+"${VALIDATE_ONLY[@]}"} || exit 1
 log "done"

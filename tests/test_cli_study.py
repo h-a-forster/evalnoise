@@ -243,6 +243,8 @@ def test_validation_shards_resume(tmp_path, monkeypatch):
     log = (out / "progress.log").read_text(encoding="utf-8")
     assert log.count("shard 2/3 done") == 2 and log.count("shard 1/3 done") == 1
     assert again[0]["rates"] == first[0]["rates"]  # shard seeds are fixed
+    parallel = validate.run_validation(tmp_path / "p", "tiny", only=["power-t20-k1"], workers=2)
+    assert parallel[0]["rates"] == first[0]["rates"]
 
 
 DATASET = {"id": "x", "name": "x", "table": "x", "score": "score", "targets": []}

@@ -34,8 +34,8 @@ survey; treat the numbers as examples of what the tool shows.
   changes from drift. With the pooled variances, a pair of setups compared from one run
   each has an estimated SE of 4.7 pp, not the 2.3 pp an item-level interval reports, and
   a run-blind paired test calls two setups with equal mean scores different 33% of the
-  time (CI 17% to 62%). Without Haiku the run SD is 1.6 pp (0.5 to 5.2) and that rate
-  19%. Both rates treat episodes as independent; with the episodes' clustering the
+  time (CI 17% to 62%). Without Haiku the run SD is 1.6 pp (0.5 to 5.2, on 4 df) and that rate
+  19% (6.5% to 61%). Both rates treat episodes as independent; with the episodes' clustering the
   item-level SE is larger, so they are upper-end figures.
 - **Reruns of a fixed setup barely shift scores.** [trialnoise](https://github.com/h-a-forster/trialnoise),
   which reuses these estimators on 46,830 public Terminal-Bench 2 trials, found that
@@ -44,8 +44,8 @@ survey; treat the numbers as examples of what the tool shows.
   measure different things: trialnoise's replicate jobs rerun one fixed submission a
   median of two days apart (and submitters chose which to publish), while mm-arena's
   runs changed the Claude Code version and date, on a different score. Use trialnoise's
-  run term for reruns of an unchanged setup, and mm-arena's as an example of what a
-  harness or version change can add.
+  run term for reruns of an unchanged setup, and mm-arena's as an example of what runs
+  that change the harness version and date can add (the two are not separated).
 - **Where runs do shift, more episodes cannot fix it; more runs can,** as far as run
   shifts are shared by every episode. With mm-arena's pooled estimates, and allowing for
   the seeds that pair up within games (design effect 1.24), a 10 pp difference needs 3
@@ -67,10 +67,14 @@ survey; treat the numbers as examples of what the tool shows.
   rates (power 0.85 to 0.87), and near a 90% pass rate a planned drop was detected with
   power 0.79 once the variance was taken at the shifted rate. In an mm-arena-like layout
   (2 to 4 runs per setup, a partial run, unequal residuals) the run-aware pair test had
-  size 0.062 and the run-variance interval covered 0.95. Weak spots: with only three runs
-  the run-aware test was somewhat liberal (size 0.077), and with the run variance
-  borrowed on 7 df (as for mm-arena) slightly so (size 0.068, power 0.80 at the planned
-  MDE); and the bootstrap interval for item x arm undercovered with 40 items (0.85).
+  size 0.062 and the run-variance interval covered 0.95 (400 simulations each; the size's
+  Monte Carlo interval, 0.041 to 0.091, includes 0.05; a 4000-simulation rerun put it
+  at 0.071, 0.063 to 0.079, so the test is somewhat liberal there:
+  `results/validation-full-partial/`). Weak spots: with only three runs
+  the run-aware test was somewhat liberal (size 0.077, interval 0.053 to 0.108); with the
+  run variance borrowed on 7 df (as for mm-arena) it may be slightly so (size 0.068,
+  interval 0.045 to 0.097, so not distinguishable from 0.05; power 0.80 at the planned
+  MDE; a 4000-simulation rerun gave 0.052, 0.046 to 0.060: it holds its size); and the bootstrap interval for item x arm undercovered with 40 items (0.85).
 
 ## Install
 
