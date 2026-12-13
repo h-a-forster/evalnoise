@@ -3,6 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
+> **Status: Archived / Superseded.** Absorbed into [trialnoise](https://github.com/h-a-forster/trialnoise), which carries the variance-components estimators, REML fit, power planner, Inspect/lm-eval adapters, and CLI going forward.
+
 How noisy is an agent eval, and how many tasks, repeats and runs does a comparison need?
 
 evalnoise splits the variance of per-trial eval scores into five parts: item (task
